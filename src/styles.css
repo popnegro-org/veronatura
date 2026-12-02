@@ -274,3 +274,17 @@ h1 em, h2 em { color: #71876f; font-weight: 500; }
   .hero-slide { transform: none !important; }
   .button:hover, .floating-whatsapp:hover { transform: none; }
 }
+
+
+/* Visually hidden live regions remain available to assistive technology. */
+.sr-only {
+  position: absolute !important;
+  width: 1px !important;
+  height: 1px !important;
+  padding: 0 !important;
+  margin: -1px !important;
+  overflow: hidden !important;
+  clip: rect(0, 0, 0, 0) !important;
+  white-space: nowrap !important;
+  border: 0 !important;
+}
