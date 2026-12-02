@@ -18,14 +18,20 @@ let searchTerm = '';
 
 const productCard = (product) => `
   <article class="product-card">
-    <a class="product-image" href="${wa(`Hola Vero, quiero consultar por ${product.name}.`)}" target="_blank" rel="noopener noreferrer" aria-label="Consultar por ${product.name}">
-      <img src="${product.image}" alt="Mockup ilustrativo de ${product.name} sobre fondo gris" loading="lazy" />
-      <span class="product-tag">${product.tag}</span>
-    </a>
+    <div class="product-image">
+      <span class="product-badge">Natura</span>
+      <button class="favorite-button" type="button" aria-label="Guardar ${product.name} en favoritos" aria-pressed="false">♡</button>
+      <a class="product-image-link" href="${wa(`Hola Vero, quiero consultar por ${product.name}.`)}" target="_blank" rel="noopener noreferrer" aria-label="Consultar por ${product.name}">
+        <img src="${product.image}" alt="Mockup ilustrativo de ${product.name} sobre fondo gris" loading="lazy" />
+      </a>
+    </div>
     <div class="product-info">
+      <div class="product-brand">Natura <span>·</span> Vero Natura</div>
       <h3>${product.name}</h3>
       <p>${product.detail}</p>
-      <a class="text-link" href="${wa(`Hola Vero, ¿me compartís el precio y la disponibilidad de ${product.name}?`)}" target="_blank" rel="noopener noreferrer">Consultar precio <span aria-hidden="true">↗</span></a>
+      <div class="product-price">Consultar precio</div>
+      <div class="product-availability">Precio y disponibilidad por WhatsApp</div>
+      <a class="product-buy" href="${wa(`Hola Vero, ¿me compartís el precio y la disponibilidad de ${product.name}?`)}" target="_blank" rel="noopener noreferrer">Consultar por WhatsApp <span aria-hidden="true">↗</span></a>
     </div>
   </article>
 `;
@@ -120,6 +126,14 @@ document.querySelector('#app').innerHTML = `
 `;
 
 document.querySelector('#year').textContent = new Date().getFullYear();
+document.querySelector('#product-grid').addEventListener('click', (event) => {
+  const favorite = event.target.closest('.favorite-button');
+  if (!favorite) return;
+  const selected = favorite.getAttribute('aria-pressed') !== 'true';
+  favorite.setAttribute('aria-pressed', String(selected));
+  favorite.textContent = selected ? '♥' : '♡';
+  favorite.setAttribute('aria-label', selected ? 'Quitar de favoritos' : 'Guardar en favoritos');
+});
 document.querySelectorAll('.filter-chip').forEach((button) => button.addEventListener('click', () => {
   activeCategory = button.dataset.category;
   document.querySelectorAll('.filter-chip').forEach((chip) => {
