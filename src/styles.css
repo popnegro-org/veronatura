@@ -275,6 +275,108 @@ h1 em, h2 em { color: #71876f; font-weight: 500; }
   .button:hover, .floating-whatsapp:hover { transform: none; }
 }
 
+/* Mobile refinement: keep hero controls in their own layout row. */
+@media (max-width: 640px) {
+  .hero-carousel {
+    display: block;
+    overflow: visible;
+    padding-bottom: var(--space-8);
+  }
+
+  .hero-track {
+    display: grid;
+    min-height: 0;
+    align-items: stretch;
+    overflow: clip;
+  }
+
+  .hero-slide,
+  .hero-slide:not([aria-hidden='true']) {
+    position: relative;
+    inset: auto;
+    grid-area: 1 / 1;
+    display: flex;
+    width: 100%;
+    flex-direction: column;
+  }
+
+  .hero-slide[aria-hidden='true'] {
+    position: relative;
+    inset: auto;
+    visibility: hidden;
+    pointer-events: none;
+  }
+
+  .hero-slide .hero-art {
+    position: relative;
+    flex: 0 0 auto;
+    width: 100%;
+    height: clamp(220px, 68vw, 270px);
+    margin-top: var(--space-3);
+    overflow: hidden;
+  }
+
+  .hero-slide .hero-art > img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+  }
+
+  .hero-controls {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    min-height: 60px;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: clamp(4px, 2vw, 10px);
+    margin-top: var(--space-5);
+    padding: var(--space-2) 0 0;
+    border-top: 1px solid var(--color-line);
+    background: var(--color-cream);
+  }
+
+  .hero-arrow {
+    flex: 0 0 44px;
+    width: 44px;
+    min-height: 44px;
+  }
+
+  .hero-dots { gap: 2px; }
+  .hero-dot { flex-basis: 44px; width: 44px; min-height: 44px; }
+  .hero-counter { margin: 0; font-variant-numeric: tabular-nums; }
+  .hero-autoplay { min-height: 44px; flex: 1 0 100%; width: 100%; margin: 0; padding: 0 10px; white-space: normal; }
+
+  /* Native horizontal touch scrolling with predictable card snapping. */
+  .product-grid {
+    display: flex;
+    width: calc(100% + var(--page-gutter) - 4px);
+    gap: var(--space-3);
+    overflow-x: auto;
+    overflow-y: hidden;
+    padding: 4px var(--page-gutter) 16px 2px;
+    margin-right: calc(-1 * var(--page-gutter));
+    scroll-snap-type: x mandatory;
+    scroll-padding-inline: 2px;
+    overscroll-behavior-inline: contain;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: thin;
+  }
+
+  .product-grid > .product-card {
+    flex: 0 0 min(82vw, 310px);
+    min-width: 0;
+    scroll-snap-align: start;
+    scroll-snap-stop: always;
+  }
+
+  .product-grid > .empty-state {
+    flex: 0 0 100%;
+    min-width: 0;
+  }
+}
+
 
 /* Visually hidden live regions remain available to assistive technology. */
 .sr-only {
@@ -287,4 +389,9 @@ h1 em, h2 em { color: #71876f; font-weight: 500; }
   clip: rect(0, 0, 0, 0) !important;
   white-space: nowrap !important;
   border: 0 !important;
+}
+
+@media (max-width: 380px) {
+  .hero-controls { justify-content: center; column-gap: 8px; row-gap: 6px; }
+  .hero-counter { display: none; }
 }
