@@ -28,7 +28,7 @@ const productCard = (product) => `
       </a>
     </div>
     <div class="product-info">
-      <div class="product-brand">Natura</div>
+      <div class="product-brand">${product.category}</div>
       <h3>${product.name}</h3>
       <p>${product.detail}</p>
       <div class="product-price">Consultar precio</div>
@@ -46,13 +46,15 @@ function renderProducts() {
   });
   document.querySelector('#product-grid').innerHTML = filtered.length
     ? filtered.map(productCard).join('')
-    : `<div class="empty-state"><p>No encontramos productos con esa búsqueda.</p><button class="empty-reset" type="button">Limpiar búsqueda</button><a class="empty-contact" href="${wa(`Hola Vero, no encontré lo que buscaba en el catálogo. ¿Me podés ayudar?`)}" target="_blank" rel="noopener noreferrer">Consultar por WhatsApp ↗</a></div>`;
+    : `<div class="empty-state"><p>No encontramos productos con esa búsqueda.</p><button class="empty-reset" type="button">Limpiar filtros</button><a class="empty-contact" href="${wa(`Hola Vero, no encontré lo que buscaba en el catálogo. ¿Me podés ayudar?`)}" target="_blank" rel="noopener noreferrer">Consultar por WhatsApp ↗</a></div>`;
+  const status = document.querySelector('#catalog-status');
+  if (status) status.textContent = filtered.length ? `${filtered.length} ${filtered.length === 1 ? 'opción disponible' : 'opciones disponibles'}` : 'No se encontraron productos. Podés limpiar los filtros o consultar por WhatsApp.';
 }
 
 document.querySelector('#app').innerHTML = `
   <header class="site-header">
-    <a class="brand" href="#inicio" aria-label="Vero Natura, inicio">
-      <span class="brand-mark">v.</span>
+    <a class="brand" href="#inicio">
+      <span class="brand-mark" aria-hidden="true">v.</span>
       <span class="brand-name">vero <strong>natura</strong><small>BELLEZA &amp; BIENESTAR</small></span>
     </a>
     <button class="menu-toggle" type="button" aria-label="Abrir menú" aria-controls="main-navigation" aria-expanded="false"><span></span><span></span></button>
@@ -64,7 +66,7 @@ document.querySelector('#app').innerHTML = `
 
   <main>
     <section class="hero hero-carousel" id="inicio" aria-label="Novedades Vero Natura">
-      <div class="hero-track" id="hero-track" aria-live="polite">
+      <div class="hero-track" id="hero-track" aria-live="off">
         <article class="hero-slide hero-slide-institutional" aria-roledescription="diapositiva" aria-label="1 de 3">
           <div class="hero-copy">
             <span class="eyebrow"><i></i> BELLEZA · BIENESTAR · VOS</span>
@@ -145,7 +147,8 @@ document.querySelector('#app').innerHTML = `
         </div>
         <label class="search-box"><span aria-hidden="true">⌕</span><input id="product-search" type="search" placeholder="Buscar un producto" aria-label="Buscar productos"/></label>
       </div>
-      <div class="product-grid" id="product-grid"></div>
+      <p class="sr-only" id="catalog-status" role="status" aria-live="polite"></p>
+      <div class="product-grid" id="product-grid" aria-label="Productos del catálogo"></div>
       <p class="catalog-footnote">Las imágenes son mockups ilustrativos. Consultá las presentaciones, precios y disponibilidad vigentes.</p>
     </section>
 
