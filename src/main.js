@@ -15,18 +15,20 @@ const products = [
 const categories = ['Todos', 'Cuerpo', 'Perfumería', 'Rostro', 'Maquillaje', 'Cabello'];
 let activeCategory = 'Todos';
 let searchTerm = '';
+const favoritesKey = 'vero-natura-favorites';
+const readFavorites = () => { try { return new Set(JSON.parse(localStorage.getItem(favoritesKey) || '[]')); } catch { return new Set(); } };
+const savedFavorites = readFavorites();
 
 const productCard = (product) => `
   <article class="product-card">
     <div class="product-image">
-      <span class="product-badge">Natura</span>
-      <button class="favorite-button" type="button" aria-label="Guardar ${product.name} en favoritos" aria-pressed="false">♡</button>
+      <button class="favorite-button" type="button" aria-label="${savedFavorites.has(product.id) ? 'Quitar' : 'Guardar'} ${product.name} ${savedFavorites.has(product.id) ? 'de' : 'en'} favoritos" aria-pressed="${savedFavorites.has(product.id)}">${savedFavorites.has(product.id) ? '♥' : '♡'}</button>
       <a class="product-image-link" href="${wa(`Hola Vero, quiero consultar por ${product.name}.`)}" target="_blank" rel="noopener noreferrer" aria-label="Consultar por ${product.name}">
         <img src="${product.image}" alt="Mockup ilustrativo de ${product.name} sobre fondo gris" loading="lazy" />
       </a>
     </div>
     <div class="product-info">
-      <div class="product-brand">Natura <span>·</span> Vero Natura</div>
+      <div class="product-brand">Natura</div>
       <h3>${product.name}</h3>
       <p>${product.detail}</p>
       <div class="product-price">Consultar precio</div>
@@ -44,17 +46,17 @@ function renderProducts() {
   });
   document.querySelector('#product-grid').innerHTML = filtered.length
     ? filtered.map(productCard).join('')
-    : '<p class="empty-state">No encontramos productos con esa búsqueda. Probá con otra palabra o consultanos por WhatsApp.</p>';
+    : `<div class="empty-state"><p>No encontramos productos con esa búsqueda.</p><button class="empty-reset" type="button">Limpiar búsqueda</button><a class="empty-contact" href="${wa(`Hola Vero, no encontré lo que buscaba en el catálogo. ¿Me podés ayudar?`)}" target="_blank" rel="noopener noreferrer">Consultar por WhatsApp ↗</a></div>`;
 }
 
 document.querySelector('#app').innerHTML = `
   <header class="site-header">
     <a class="brand" href="#inicio" aria-label="Vero Natura, inicio">
       <span class="brand-mark">v.</span>
-      <span class="brand-name">vero <strong>natura</strong><small>BELEZA &amp; BEM-ESTAR</small></span>
+      <span class="brand-name">vero <strong>natura</strong><small>BELLEZA &amp; BIENESTAR</small></span>
     </a>
-    <button class="menu-toggle" aria-label="Abrir menú" aria-expanded="false"><span></span><span></span></button>
-    <nav class="main-nav" aria-label="Navegación principal">
+    <button class="menu-toggle" type="button" aria-label="Abrir menú" aria-controls="main-navigation" aria-expanded="false"><span></span><span></span></button>
+    <nav class="main-nav" id="main-navigation" aria-label="Navegación principal">
       <a href="#catalogo">Catálogo</a><a href="#vero">Sobre Vero</a><a href="#contacto">Contacto</a>
       <a class="nav-cta" href="${wa('Hola Vero, quiero conocer los productos Natura disponibles.')}" target="_blank" rel="noopener noreferrer">WhatsApp <span>↗</span></a>
     </nav>
@@ -124,6 +126,7 @@ document.querySelector('#app').innerHTML = `
         </div>
         <span class="hero-counter"><span id="hero-current">01</span> / 03</span>
         <button class="hero-arrow hero-next" type="button" aria-label="Diapositiva siguiente">→</button>
+        <button class="hero-autoplay" type="button" aria-label="Pausar carrusel" aria-pressed="false">Pausar</button>
       </div>
     </section>
 
@@ -181,7 +184,10 @@ const heroCurrent = document.querySelector('#hero-current');
 const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 let activeHeroSlide = 0;
 let heroTimer;
-let heroPaused = false;
+let manualHeroPause = false;
+let heroHover = false;
+let heroFocus = false;
+const autoplayButton = document.querySelector('.hero-autoplay');
 function showHeroSlide(index) {
   activeHeroSlide = (index + heroSlides.length) % heroSlides.length;
   heroSlides.forEach((slide, i) => {
@@ -202,19 +208,43 @@ function stopHeroAutoplay() {
 }
 function startHeroAutoplay() {
   stopHeroAutoplay();
-  if (!reduceMotion && !heroPaused && !document.hidden) {
+  if (!reduceMotion && !manualHeroPause && !heroHover && !heroFocus && !document.hidden) {
     heroTimer = window.setInterval(() => showHeroSlide(activeHeroSlide + 1), 6500);
   }
+}
+function updateAutoplayButton() {
+  const paused = manualHeroPause || reduceMotion;
+  autoplayButton.disabled = reduceMotion;
+  autoplayButton.textContent = reduceMotion ? 'Movimiento reducido' : paused ? 'Reproducir' : 'Pausar';
+  autoplayButton.setAttribute('aria-label', reduceMotion ? 'Avance automático desactivado por preferencia de movimiento reducido' : paused ? 'Reproducir carrusel' : 'Pausar carrusel');
+  autoplayButton.setAttribute('aria-pressed', String(manualHeroPause));
 }
 document.querySelector('.hero-prev').addEventListener('click', () => { showHeroSlide(activeHeroSlide - 1); startHeroAutoplay(); });
 document.querySelector('.hero-next').addEventListener('click', () => { showHeroSlide(activeHeroSlide + 1); startHeroAutoplay(); });
 heroDots.forEach((dot, i) => dot.addEventListener('click', () => { showHeroSlide(i); startHeroAutoplay(); }));
-heroCarousel.addEventListener('mouseenter', () => { heroPaused = true; stopHeroAutoplay(); });
-heroCarousel.addEventListener('mouseleave', () => { heroPaused = false; startHeroAutoplay(); });
-heroCarousel.addEventListener('focusin', stopHeroAutoplay);
-heroCarousel.addEventListener('focusout', (event) => { if (!heroCarousel.contains(event.relatedTarget)) startHeroAutoplay(); });
+autoplayButton.addEventListener('click', () => {
+  manualHeroPause = !manualHeroPause;
+  if (!manualHeroPause) heroFocus = false;
+  updateAutoplayButton();
+  startHeroAutoplay();
+});
+heroCarousel.addEventListener('mouseenter', () => { heroHover = true; stopHeroAutoplay(); });
+heroCarousel.addEventListener('mouseleave', () => { heroHover = false; startHeroAutoplay(); });
+heroCarousel.addEventListener('focusin', () => { heroFocus = true; stopHeroAutoplay(); });
+heroCarousel.addEventListener('focusout', (event) => { if (!heroCarousel.contains(event.relatedTarget)) { heroFocus = false; startHeroAutoplay(); } });
 document.addEventListener('visibilitychange', startHeroAutoplay);
+let swipeStartX = 0;
+heroCarousel.addEventListener('pointerdown', (event) => { swipeStartX = event.clientX; }, { passive: true });
+heroCarousel.addEventListener('pointerup', (event) => {
+  const delta = event.clientX - swipeStartX;
+  if (Math.abs(delta) > 48 && event.pointerType !== 'mouse') {
+    showHeroSlide(activeHeroSlide + (delta < 0 ? 1 : -1));
+    startHeroAutoplay();
+  }
+  swipeStartX = 0;
+}, { passive: true });
 showHeroSlide(0);
+updateAutoplayButton();
 startHeroAutoplay();
 
 document.querySelector('#product-grid').addEventListener('click', (event) => {
@@ -223,7 +253,13 @@ document.querySelector('#product-grid').addEventListener('click', (event) => {
   const selected = favorite.getAttribute('aria-pressed') !== 'true';
   favorite.setAttribute('aria-pressed', String(selected));
   favorite.textContent = selected ? '♥' : '♡';
-  favorite.setAttribute('aria-label', selected ? 'Quitar de favoritos' : 'Guardar en favoritos');
+  const productName = favorite.closest('.product-card').querySelector('h3').textContent;
+  favorite.setAttribute('aria-label', `${selected ? 'Quitar' : 'Guardar'} ${productName} ${selected ? 'de' : 'en'} favoritos`);
+  const product = products.find((item) => item.name === productName);
+  if (product) {
+    if (selected) savedFavorites.add(product.id); else savedFavorites.delete(product.id);
+    try { localStorage.setItem(favoritesKey, JSON.stringify([...savedFavorites])); } catch { /* Favoritos siguen funcionando durante esta sesión. */ }
+  }
 });
 document.querySelectorAll('.filter-chip').forEach((button) => button.addEventListener('click', () => {
   activeCategory = button.dataset.category;
@@ -238,14 +274,35 @@ document.querySelector('#product-search').addEventListener('input', (event) => {
   searchTerm = event.target.value;
   renderProducts();
 });
+document.querySelector('#product-grid').addEventListener('click', (event) => {
+  if (event.target.closest('.empty-reset')) {
+    searchTerm = '';
+    activeCategory = 'Todos';
+    document.querySelector('#product-search').value = '';
+    document.querySelectorAll('.filter-chip').forEach((chip) => {
+      const selected = chip.dataset.category === 'Todos';
+      chip.classList.toggle('active', selected);
+      chip.setAttribute('aria-pressed', String(selected));
+    });
+    renderProducts();
+    document.querySelector('#product-search').focus();
+  }
+});
 const menuToggle = document.querySelector('.menu-toggle');
 menuToggle.addEventListener('click', () => {
   const open = menuToggle.getAttribute('aria-expanded') !== 'true';
   menuToggle.setAttribute('aria-expanded', String(open));
+  menuToggle.setAttribute('aria-label', open ? 'Cerrar menú' : 'Abrir menú');
   document.querySelector('.main-nav').classList.toggle('open', open);
 });
-document.querySelectorAll('.main-nav a').forEach((link) => link.addEventListener('click', () => {
+function closeMobileMenu({ returnFocus = false } = {}) {
   menuToggle.setAttribute('aria-expanded', 'false');
+  menuToggle.setAttribute('aria-label', 'Abrir menú');
   document.querySelector('.main-nav').classList.remove('open');
-}));
+  if (returnFocus) menuToggle.focus();
+}
+document.querySelectorAll('.main-nav a').forEach((link) => link.addEventListener('click', () => closeMobileMenu()));
+document.addEventListener('keydown', (event) => {
+  if (event.key === 'Escape' && menuToggle.getAttribute('aria-expanded') === 'true') closeMobileMenu({ returnFocus: true });
+});
 renderProducts();
