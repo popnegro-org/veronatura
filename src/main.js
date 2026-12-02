@@ -61,21 +61,69 @@ document.querySelector('#app').innerHTML = `
   </header>
 
   <main>
-    <section class="hero" id="inicio">
-      <div class="hero-copy">
-        <span class="eyebrow"><i></i> BELLEZA · BIENESTAR · VOS</span>
-        <h1>Un momento<br/>para <em>sentirte bien.</em></h1>
-        <p>Descubrí productos Natura para disfrutar tus momentos de cuidado personal. Elegí tus favoritos y recibí asesoramiento cercano y personalizado.</p>
-        <div class="hero-actions">
-          <a class="button button-dark" href="#catalogo">Explorar productos <span>↓</span></a>
-          <a class="button button-quiet" href="${wa('Hola Vero, quisiera recibir asesoramiento sobre productos Natura.')}" target="_blank" rel="noopener noreferrer">Hablar con Vero ↗</a>
-        </div>
-        <div class="hero-note"><span class="note-line"></span> Atención personalizada en Maipú, Mendoza</div>
+    <section class="hero hero-carousel" id="inicio" aria-label="Novedades Vero Natura">
+      <div class="hero-track" id="hero-track" aria-live="polite">
+        <article class="hero-slide hero-slide-institutional" aria-roledescription="diapositiva" aria-label="1 de 3">
+          <div class="hero-copy">
+            <span class="eyebrow"><i></i> BELLEZA · BIENESTAR · VOS</span>
+            <h1>Un momento<br/>para <em>sentirte bien.</em></h1>
+            <p>Descubrí productos Natura para disfrutar tus momentos de cuidado personal. Elegí tus favoritos y recibí asesoramiento cercano y personalizado.</p>
+            <div class="hero-actions">
+              <a class="button button-dark" href="#catalogo">Explorar productos <span>↓</span></a>
+              <a class="button button-quiet" href="${wa('Hola Vero, quisiera recibir asesoramiento sobre productos Natura.')}" target="_blank" rel="noopener noreferrer">Hablar con Vero ↗</a>
+            </div>
+            <div class="hero-note"><span class="note-line"></span> Atención personalizada en Maipú, Mendoza</div>
+          </div>
+          <div class="hero-art" aria-label="Composición ilustrativa de productos de belleza">
+            <div class="hero-orbit orbit-one"></div><div class="hero-orbit orbit-two"></div>
+            <img src="/products/hero.svg" alt="Composición de mockups de productos de cuidado personal" />
+            <span class="hero-stamp">TU RITUAL<br/>EMPIEZA<br/><b>ACÁ</b></span>
+          </div>
+        </article>
+        <article class="hero-slide hero-slide-giveaway" aria-roledescription="diapositiva" aria-label="2 de 3" aria-hidden="true">
+          <div class="hero-copy">
+            <span class="eyebrow"><i></i> NOVEDADES VERO NATURA</span>
+            <h1>Una sorpresa<br/>puede estar <em>por llegar.</em></h1>
+            <p>Se vienen novedades y un sorteo para compartir. Seguinos en Instagram para enterarte cuando publiquemos todos los detalles.</p>
+            <div class="hero-actions">
+              <a class="button button-dark" href="https://www.instagram.com/veronatura/" target="_blank" rel="noopener noreferrer">Seguir en Instagram <span>↗</span></a>
+              <a class="button button-quiet" href="#contacto">Conocer a Vero</a>
+            </div>
+            <div class="hero-note"><span class="note-line"></span> Premio y condiciones a confirmar</div>
+          </div>
+          <div class="hero-art hero-art-gift" aria-label="Composición ilustrativa de regalos">
+            <div class="hero-orbit orbit-one"></div><div class="hero-orbit orbit-two"></div>
+            <img src="/products/regalos.svg" alt="Mockup ilustrativo de productos para regalar" />
+            <span class="hero-stamp">MUY<br/>PRONTO<br/><b>✳</b></span>
+          </div>
+        </article>
+        <article class="hero-slide hero-slide-offer" aria-roledescription="diapositiva" aria-label="3 de 3" aria-hidden="true">
+          <div class="hero-copy">
+            <span class="eyebrow"><i></i> OPORTUNIDADES PARA VOS</span>
+            <h1>Encontrá tu<br/><em>próximo favorito.</em></h1>
+            <p>¿Buscás promociones o querés conocer las ofertas vigentes? Escribime y te comparto las opciones disponibles.</p>
+            <div class="hero-actions">
+              <a class="button button-dark" href="${wa('Hola Vero, ¿qué ofertas y promociones Natura tenés disponibles actualmente?')}" target="_blank" rel="noopener noreferrer">Consultar ofertas <span>↗</span></a>
+              <a class="button button-quiet" href="#catalogo">Ver catálogo ↓</a>
+            </div>
+            <div class="hero-note"><span class="note-line"></span> Consultá precios y disponibilidad por WhatsApp</div>
+          </div>
+          <div class="hero-art hero-art-offer" aria-label="Composición ilustrativa de productos Natura">
+            <div class="hero-orbit orbit-one"></div><div class="hero-orbit orbit-two"></div>
+            <img src="/products/fragancias.svg" alt="Mockup ilustrativo de productos de perfumería" />
+            <span class="hero-stamp">TU<br/>MOMENTO<br/><b>ES HOY</b></span>
+          </div>
+        </article>
       </div>
-      <div class="hero-art" aria-label="Composición ilustrativa de productos de belleza">
-        <div class="hero-orbit orbit-one"></div><div class="hero-orbit orbit-two"></div>
-        <img src="/products/hero.svg" alt="Composición de mockups de productos de cuidado personal sobre fondo gris cálido" />
-        <span class="hero-stamp">TU RITUAL<br/>EMPIEZA<br/><b>ACÁ</b></span>
+      <div class="hero-controls" aria-label="Controles del carrusel">
+        <button class="hero-arrow hero-prev" type="button" aria-label="Diapositiva anterior">←</button>
+        <div class="hero-dots" role="group" aria-label="Elegir diapositiva">
+          <button type="button" class="hero-dot active" aria-label="Mostrar diapositiva institucional" aria-pressed="true"></button>
+          <button type="button" class="hero-dot" aria-label="Mostrar diapositiva del sorteo" aria-pressed="false"></button>
+          <button type="button" class="hero-dot" aria-label="Mostrar diapositiva de ofertas" aria-pressed="false"></button>
+        </div>
+        <span class="hero-counter"><span id="hero-current">01</span> / 03</span>
+        <button class="hero-arrow hero-next" type="button" aria-label="Diapositiva siguiente">→</button>
       </div>
     </section>
 
@@ -126,6 +174,49 @@ document.querySelector('#app').innerHTML = `
 `;
 
 document.querySelector('#year').textContent = new Date().getFullYear();
+const heroCarousel = document.querySelector('.hero-carousel');
+const heroSlides = [...document.querySelectorAll('.hero-slide')];
+const heroDots = [...document.querySelectorAll('.hero-dot')];
+const heroCurrent = document.querySelector('#hero-current');
+const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+let activeHeroSlide = 0;
+let heroTimer;
+let heroPaused = false;
+function showHeroSlide(index) {
+  activeHeroSlide = (index + heroSlides.length) % heroSlides.length;
+  heroSlides.forEach((slide, i) => {
+    const active = i === activeHeroSlide;
+    slide.setAttribute('aria-hidden', String(!active));
+    slide.inert = !active;
+  });
+  heroDots.forEach((dot, i) => {
+    const active = i === activeHeroSlide;
+    dot.classList.toggle('active', active);
+    dot.setAttribute('aria-pressed', String(active));
+  });
+  heroCurrent.textContent = String(activeHeroSlide + 1).padStart(2, '0');
+}
+function stopHeroAutoplay() {
+  window.clearInterval(heroTimer);
+  heroTimer = undefined;
+}
+function startHeroAutoplay() {
+  stopHeroAutoplay();
+  if (!reduceMotion && !heroPaused && !document.hidden) {
+    heroTimer = window.setInterval(() => showHeroSlide(activeHeroSlide + 1), 6500);
+  }
+}
+document.querySelector('.hero-prev').addEventListener('click', () => { showHeroSlide(activeHeroSlide - 1); startHeroAutoplay(); });
+document.querySelector('.hero-next').addEventListener('click', () => { showHeroSlide(activeHeroSlide + 1); startHeroAutoplay(); });
+heroDots.forEach((dot, i) => dot.addEventListener('click', () => { showHeroSlide(i); startHeroAutoplay(); }));
+heroCarousel.addEventListener('mouseenter', () => { heroPaused = true; stopHeroAutoplay(); });
+heroCarousel.addEventListener('mouseleave', () => { heroPaused = false; startHeroAutoplay(); });
+heroCarousel.addEventListener('focusin', stopHeroAutoplay);
+heroCarousel.addEventListener('focusout', (event) => { if (!heroCarousel.contains(event.relatedTarget)) startHeroAutoplay(); });
+document.addEventListener('visibilitychange', startHeroAutoplay);
+showHeroSlide(0);
+startHeroAutoplay();
+
 document.querySelector('#product-grid').addEventListener('click', (event) => {
   const favorite = event.target.closest('.favorite-button');
   if (!favorite) return;
